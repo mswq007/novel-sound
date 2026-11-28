@@ -829,6 +829,18 @@ class _SettingsPageState extends State<SettingsPage> {
 
   // ── 数据 ──────────────────────────────────────────────────────────────
 
+  SettingsItem _clearHistItem() => SettingsItem(
+    icon: CupertinoIcons.trash,
+    title: '清空历史',
+    subtitle: '删除全部阅读/播放历史与累计时长',
+    onTap: (context, setState) => _confirmClear(
+      context,
+      '清空历史',
+      '确定清空全部阅读/播放历史与累计时长吗？',
+      LibraryStore.instance.clearReadingData,
+    ),
+  );
+
   Future<void> _confirmClear(
     BuildContext context,
     String title,
