@@ -55,7 +55,7 @@ class _ContentBlocklistPageState extends State<ContentBlocklistPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '标题包含关键词的作品会从首页、搜索和排行榜等列表中隐藏。关键词按包含关系匹配。',
+                  '标题包含关键词的作品会从搜索结果中隐藏。关键词按包含关系匹配。',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -147,7 +147,7 @@ class _ContentBlocklistPageState extends State<ContentBlocklistPage> {
                     ),
                 const SizedBox(height: 16),
                 Text(
-                  '提示：关键词屏蔽会匹配标题中的任意位置；误屏蔽时可在此取消。屏蔽名单只保存在本机。',
+                  '提示：目前关键词规则作用于搜索结果；误屏蔽时可在此取消。屏蔽名单只保存在本机。',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
