@@ -38,6 +38,7 @@ import '../services/native_player.dart';
 import '../services/player_layout_preferences.dart';
 import '../services/player_preferences.dart';
 import '../services/book_open_preferences.dart';
+import '../services/book_blocklist.dart';
 import '../services/boss_key_preferences.dart';
 import '../services/drama_mute_preferences.dart';
 import '../services/haptic_preferences.dart';
@@ -217,6 +218,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: '数据',
         subtitle: '多端同步、备份与恢复、缓存与历史',
         items: [
+          _addBlockedBookIdItem(),
           SettingsItem(
             icon: Icons.sync,
             title: '多端同步',
@@ -765,6 +767,177 @@ class _SettingsPageState extends State<SettingsPage> {
   );
 
   // ── 数据 ──────────────────────────────────────────────────────────────
+
+  SettingsItem _addBlockedBookIdItem() => SettingsItem(
+    icon: CupertinoIcons.hand_raised_slash,
+    title: '屏蔽小说 ID',
+    subtitle: '手动输入番茄小说 ID 加入拉黑名单',
+    onTap: (context, _) => _showAddBlockedBookIdDialog(context),
+  );
+
+  Future<void> _showAddBlockedBookIdDialog(BuildContext context) async {
+    final controller = TextEditingController();
+    final id = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('屏蔽小说 ID'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            hintText: '请输入小说 ID',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('确认屏蔽'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (id == null || id.trim().isEmpty || !context.mounted) return;
+    final normalized = id.trim();
+    if (!RegExp(r'^\\d+  SettingsItem _clearHistItem() => SettingsItem(
+    icon: CupertinoIcons.trash,
+    title: '清空历史',
+    subtitle: '删除全部阅读/播放历史与累计时长',
+    onTap: (context, setState) => _confirmClear(
+      context,
+      '清空历史',
+      '确定清空全部阅读/播放历史与累计时长吗？',
+      LibraryStore.instance.clearReadingData,
+    ),
+  );
+
+  Future<void> _confirmClear(
+    BuildContext context,
+    String title,
+    String message,
+    Future<void> Function() action,
+  ) async {
+    final ok = await showSettingsConfirmDialog(
+      context: context,
+      title: title,
+      message: message,
+      confirmLabel: '清空',
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await action();
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('已清空')));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('清空失败，请重试')));
+      }
+    }
+  }
+}
+
+/// 视频解码器选择行：先读出持久化值，选择后把行内值同步为新选择。
+///
+/// Kept stateful so a save that only updates the decoder cache rebuilds the
+/// selector; the upstream `StateSetter` refresh pattern is not needed here.
+class _VideoDecoderMenu extends StatefulWidget {
+  const _VideoDecoderMenu();
+
+  @override
+  State<_VideoDecoderMenu> createState() => _VideoDecoderMenuState();
+}
+
+class _VideoDecoderMenuState extends State<_VideoDecoderMenu> {
+  VideoDecoderPreference _value = DecoderPreferenceCache.current;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final value = await PlayerPreferences.loadVideoDecoder();
+      if (mounted) setState(() => _value = value);
+    } catch (_) {
+      // Keep the in-memory default when disk cannot be read.
+    }
+  }
+
+  Future<void> _save(BuildContext context, VideoDecoderPreference value) async {
+    if (value == _value) return;
+    try {
+      await DecoderPreferenceCache.set(value);
+      if (mounted) setState(() => _value = value);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('解码器设置未能保存')));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      GlassSettingMenu<VideoDecoderPreference>(
+        icon: CupertinoIcons.videocam,
+        label: '视频解码器',
+        value: _value,
+        options: {
+          for (final value in VideoDecoderPreference.values) value: value.label,
+        },
+        reduceMotion: MediaQuery.disableAnimationsOf(context),
+        onChanged: (value) => _save(context, value),
+      );
+}
+
+/// 主题模式的可选项：三种深浅色模式 + 墨水屏。墨水屏本不是 ThemeMode，
+/// 但用户眼里它就是第四种外观，所以放进同一个选择器（同 legado）。
+enum _AppearanceChoice {
+  system('跟随系统'),
+  light('浅色'),
+  dark('深色'),
+  eink('墨水屏');
+
+  const _AppearanceChoice(this.label);
+
+  final String label;
+}
+).hasMatch(normalized)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('小说 ID 只能输入数字')),
+      );
+      return;
+    }
+    try {
+      await BookBlocklist.addId(normalized);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('已屏蔽小说 ID：$normalized')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('屏蔽失败，请重试')),
+        );
+      }
+    }
+  }
 
   SettingsItem _clearHistItem() => SettingsItem(
     icon: CupertinoIcons.trash,
