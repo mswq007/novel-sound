@@ -195,6 +195,7 @@ class _CoverArtwork extends CustomPainter {
 class HomeMediaCard extends StatelessWidget {
   final MediaItem item;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   /// Laid-out cell width. The feed already knows it (it sized the grid
   /// delegate with it), and passing it in avoids a [LayoutBuilder] per card.
@@ -217,6 +218,7 @@ class HomeMediaCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.onTap,
+    this.onLongPress,
     this.coverWidth,
     this.showLength = false,
     this.radius = 12,
@@ -237,6 +239,7 @@ class HomeMediaCard extends StatelessWidget {
       width: coverWidth,
       builder: (width) => HomePressable(
         onTap: onTap,
+        onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(radius),
         semanticLabel: item.title,
         child: Column(
