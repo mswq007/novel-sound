@@ -485,7 +485,11 @@ class _SearchPageState extends State<SearchPage> {
     if (_query.isEmpty || _refining || _showSuggestions) return const [];
     final feed = _feeds[_tabIndex];
     if (!feed.initialized || feed.items.isEmpty) return const [];
-    return feed.items.where((item) => _matchesFilters(item) && !BookBlocklist.contains(item)).toList(growable: false);
+    return feed.items
+        .where(
+          (item) => _matchesFilters(item) && !BookBlocklist.contains(item),
+        )
+        .toList(growable: false);
   }
 
   RenderBox? _resultBox(MediaItem item) {
@@ -1295,7 +1299,11 @@ class _SearchPageState extends State<SearchPage> {
         ),
       );
     }
-    final items = feed.items.where((item) => _matchesFilters(item) && !BookBlocklist.contains(item)).toList(growable: false);
+    final items = feed.items
+        .where(
+          (item) => _matchesFilters(item) && !BookBlocklist.contains(item),
+        )
+        .toList(growable: false);
     if (items.isEmpty) {
       final secondaryActive = _filtersEnabled && _filters.isActive;
       final ratingActive = _filtersEnabled && _minimumScore > 0;
@@ -1424,7 +1432,9 @@ class _SearchPageState extends State<SearchPage> {
                   key: ValueKey(('search-row', item.kind, item.id)),
                   item: item,
                   onTap: () => _openItem(item),
-                  onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
+                  onLongPress: () => unawaited(
+                    BookBlocklist.confirmAndBlock(context, item),
+                  ),
                 )
               : SearchBookGridTile(
                   key: ValueKey(('search-grid', item.kind, item.id)),
