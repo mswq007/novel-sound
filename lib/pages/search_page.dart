@@ -323,6 +323,8 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void initState() {
     super.initState();
+    BookBlocklist.revision.addListener(_onBlocklistChanged);
+    unawaited(BookBlocklist.load());
     if (isWindowsDesktop) DesktopShellState.enterSearch();
     // 首帧就停在该页签：分区入口（短剧/漫剧）进来的搜索不该先闪「综合」。
     _tabIndex = _categories
@@ -483,7 +485,7 @@ class _SearchPageState extends State<SearchPage> {
     if (_query.isEmpty || _refining || _showSuggestions) return const [];
     final feed = _feeds[_tabIndex];
     if (!feed.initialized || feed.items.isEmpty) return const [];
-    return feed.items.where(_matchesFilters).toList(growable: false);
+    return feed.items.where((item) => _matchesFilters(item) && !BookBlocklist.contains(item)).toList(growable: false);
   }
 
   RenderBox? _resultBox(MediaItem item) {
@@ -1062,6 +1064,10 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   @override
+  void _onBlocklistChanged() {
+    if (mounted) setState(() {});
+  }
+
   void dispose() {
     if (isWindowsDesktop) DesktopShellState.exitSearch();
     ++_requestGeneration;
@@ -1071,6 +1077,7 @@ class _SearchPageState extends State<SearchPage> {
     _scrollController.dispose();
     _searchFocus.dispose();
     _ctrl.dispose();
+    BookBlocklist.revision.removeListener(_onBlocklistChanged);
     super.dispose();
   }
 
@@ -1288,7 +1295,7 @@ class _SearchPageState extends State<SearchPage> {
         ),
       );
     }
-    final items = feed.items.where(_matchesFilters).toList(growable: false);
+    final items = feed.items.where((item) => _matchesFilters(item) && !BookBlocklist.contains(item)).toList(growable: false);
     if (items.isEmpty) {
       final secondaryActive = _filtersEnabled && _filters.isActive;
       final ratingActive = _filtersEnabled && _minimumScore > 0;
