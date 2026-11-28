@@ -214,13 +214,6 @@ class _SettingsPageState extends State<SettingsPage> {
           items: const [],
         ),
       SettingsCategory(
-        icon: Icons.block,
-        title: '内容屏蔽',
-        subtitle: '按标题关键词隐藏搜索结果中的作品',
-        pageBuilder: (_) => const ContentBlocklistPage(),
-        items: const [],
-      ),
-      SettingsCategory(
         icon: SettingsCategoryIcons.data,
         title: '数据',
         subtitle: '多端同步、备份与恢复、缓存与历史',
@@ -259,6 +252,15 @@ class _SettingsPageState extends State<SettingsPage> {
             onTap: (context, _) => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const CachedDramasPage()),
+            ),
+          ),
+          SettingsItem(
+            icon: Icons.block,
+            title: '内容屏蔽',
+            subtitle: '按标题关键词隐藏搜索结果中的作品',
+            onTap: (context, _) => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ContentBlocklistPage()),
             ),
           ),
           _clearHistItem(),
