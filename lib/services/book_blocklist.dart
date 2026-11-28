@@ -25,6 +25,16 @@ class BookBlocklist {
 
   static bool contains(MediaItem item) => _keys.contains(keyOf(item));
 
+  static Future<void> addId(String id) async {
+    final normalized = id.trim();
+    if (normalized.isEmpty) return;
+    await load();
+    _keys.add('fanqie|book|$normalized');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_storageKey, _keys.toList()..sort());
+    revision.value++;
+  }
+
   static Future<void> add(MediaItem item) async {
     await load();
     _keys.add(keyOf(item));
