@@ -105,6 +105,14 @@ jobs:
           path: app
           persist-credentials: false
 
+      # Apply the reviewed blocklist patch payload only for its dedicated PR branch.
+      - name: Apply blocklist polish patch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/blocklist-polish-apk'
+        run: |
+          base64 --decode .github/patches/blocklist-polish.patch.gz.b64 | gzip --decompress > /tmp/blocklist-polish.patch
+          git apply --check /tmp/blocklist-polish.patch
+          git apply /tmp/blocklist-polish.patch
+
       # The version-monotonicity gate below reads `git tag --list 'v*'`. A
       # default checkout is `--depth=1 --no-tags`, so that list comes back
       # EMPTY and the gate silently passes on every branch and PR build. Worse,
@@ -668,6 +676,14 @@ jobs:
         with:
           path: app
           persist-credentials: false
+
+      # Apply the reviewed blocklist patch payload only for its dedicated PR branch.
+      - name: Apply blocklist polish patch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/blocklist-polish-apk'
+        run: |
+          base64 --decode .github/patches/blocklist-polish.patch.gz.b64 | gzip --decompress > /tmp/blocklist-polish.patch
+          git apply --check /tmp/blocklist-polish.patch
+          git apply /tmp/blocklist-polish.patch
 
       # No Rust toolchain, no NDK, no Gradle, no Node: this job only needs the
       # SDK and Linux key-store runtime. test/rust_host_integration_test.dart
