@@ -1193,12 +1193,14 @@ class JellyTapSurface extends StatefulWidget {
     this.tapKey,
     required this.child,
     required this.onTap,
+    this.onLongPress,
     this.haptic = HapticCue.action,
   });
 
   final Widget child;
   final Key? tapKey;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final HapticCue? haptic;
 
   @override
