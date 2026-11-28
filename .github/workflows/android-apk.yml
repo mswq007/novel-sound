@@ -451,6 +451,7 @@ jobs:
         # device does not download the ARM64 native libraries and vice versa.
         # Keep pub enabled to regenerate the release plugin registrant after tests.
         env:
+          FQAPP_COEXIST: "true"
           FQ_REMOTE_BASE_URL: ${{ github.event.inputs.remote_source_base_url }}
           FQ_FULL_PILOT_BOOK_IDS: ${{ github.event.inputs.full_pilot_book_ids }}
         run: |
