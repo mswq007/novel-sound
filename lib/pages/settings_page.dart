@@ -805,17 +805,29 @@ class _SettingsPageState extends State<SettingsPage> {
     controller.dispose();
     if (id == null || id.trim().isEmpty || !context.mounted) return;
     final normalized = id.trim();
-    if (!RegExp(r'^\\d+  SettingsItem _clearHistItem() => SettingsItem(
-    icon: CupertinoIcons.trash,
-    title: '清空历史',
-    subtitle: '删除全部阅读/播放历史与累计时长',
-    onTap: (context, setState) => _confirmClear(
-      context,
-      '清空历史',
-      '确定清空全部阅读/播放历史与累计时长吗？',
-      LibraryStore.instance.clearReadingData,
-    ),
-  );
+    if (!RegExp(r'^[0-9]+$').hasMatch(normalized)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('小说 ID 只能输入数字')),
+      );
+      return;
+    }
+    try {
+      await BookBlocklist.addId(normalized);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('已屏蔽小说 ID：$normalized')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('屏蔽失败，请重试')),
+        );
+      }
+    }
+  }
+
+  // ── 数据 ──────────────────────────────────────────────────────────────
 
   Future<void> _confirmClear(
     BuildContext context,
