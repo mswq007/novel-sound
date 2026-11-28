@@ -17,6 +17,7 @@ import '../services/backend_transport.dart';
 import '../services/desktop_platform.dart';
 import '../services/search_filters.dart';
 import '../services/search_history_store.dart';
+import '../services/book_blocklist.dart';
 import '../services/user_facing_error.dart';
 import '../widgets/app_ui/app_ui_scope.dart';
 import '../widgets/desktop_shell_scope.dart';
@@ -1416,11 +1417,13 @@ class _SearchPageState extends State<SearchPage> {
                   key: ValueKey(('search-row', item.kind, item.id)),
                   item: item,
                   onTap: () => _openItem(item),
+                  onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
                 )
               : SearchBookGridTile(
                   key: ValueKey(('search-grid', item.kind, item.id)),
                   item: item,
                   onTap: () => _openItem(item),
+                  onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
                 ),
         ),
       );
