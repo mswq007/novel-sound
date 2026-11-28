@@ -769,7 +769,7 @@ class _SettingsPageState extends State<SettingsPage> {
   // ── 数据 ──────────────────────────────────────────────────────────────
 
   SettingsItem _addBlockedBookIdItem() => SettingsItem(
-    icon: CupertinoIcons.hand_raised_slash,
+    icon: Icons.block,
     title: '屏蔽小说 ID',
     subtitle: '手动输入番茄小说 ID 加入拉黑名单',
     onTap: (context, _) => _showAddBlockedBookIdDialog(context),
