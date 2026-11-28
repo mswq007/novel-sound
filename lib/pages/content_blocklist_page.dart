@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../services/content_blocklist.dart';
@@ -17,7 +19,7 @@ class _ContentBlocklistPageState extends State<ContentBlocklistPage> {
   @override
   void initState() {
     super.initState();
-    _store.load();
+    unawaited(_store.load());
   }
 
   @override
