@@ -110,7 +110,7 @@ class ContentBlocklist extends ChangeNotifier {
   }
 
   static String _normalize(String value) =>
-      value.trim().toLowerCase().replaceAll(RegExp(r'\\s+'), '');
+      value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
 }
 
 enum BlockEntryType { work, keyword }
