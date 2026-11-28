@@ -52,6 +52,7 @@ import '../widgets/wenku/wenku_ui.dart';
 import 'about_page.dart';
 import 'api_service_page.dart';
 import 'boss_key_settings_page.dart';
+import 'content_blocklist_page.dart';
 import 'cached_books_page.dart';
 import 'cached_dramas_page.dart';
 import 'library_backup_page.dart';
@@ -251,6 +252,15 @@ class _SettingsPageState extends State<SettingsPage> {
             onTap: (context, _) => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const CachedDramasPage()),
+            ),
+          ),
+          SettingsItem(
+            icon: Icons.block,
+            title: '内容屏蔽',
+            subtitle: '按标题关键词隐藏搜索结果中的作品',
+            onTap: (context, _) => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ContentBlocklistPage()),
             ),
           ),
           _clearHistItem(),
