@@ -1985,6 +1985,7 @@ class _SearchPageState extends State<SearchPage> {
                             key: ValueKey(('search-row', item.kind, item.id)),
                             item: item,
                             onTap: () => _openItem(item),
+                            onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
                           ),
                         );
                       },
@@ -2002,6 +2003,7 @@ class _SearchPageState extends State<SearchPage> {
                             showLength: true,
                             titleSize: 15,
                             onTap: () => _openItem(item),
+                            onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
                           ),
                         );
                       }, childCount: items.length),
