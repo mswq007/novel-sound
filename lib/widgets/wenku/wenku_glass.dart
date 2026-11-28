@@ -1246,6 +1246,7 @@ class _JellyTapSurfaceState extends State<JellyTapSurface> {
                   setState(() => _iconActivation++);
                   widget.onTap!();
                 },
+          onLongPress: widget.onLongPress,
           child: ArchiveIconContact(
             pressed: _pressed,
             activation: _iconActivation,
