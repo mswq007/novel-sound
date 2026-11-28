@@ -352,7 +352,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final kind = _kindOf(state);
     return [
       for (final item in state.items)
-        if (item.kind == kind && !BookBlocklist.contains(item)) item,
+        if (item.kind == kind && !BookBlocklist.contains(item))
+          item,
     ];
   }
 
