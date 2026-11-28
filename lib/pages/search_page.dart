@@ -1440,7 +1440,9 @@ class _SearchPageState extends State<SearchPage> {
                   key: ValueKey(('search-grid', item.kind, item.id)),
                   item: item,
                   onTap: () => _openItem(item),
-                  onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
+                  onLongPress: () => unawaited(
+                    BookBlocklist.confirmAndBlock(context, item),
+                  ),
                 ),
         ),
       );
@@ -1906,7 +1908,11 @@ class _SearchPageState extends State<SearchPage> {
         ),
       );
     }
-    final items = feed.items.where((item) => _matchesFilters(item) && !BookBlocklist.contains(item)).toList(growable: false);
+    final items = feed.items
+        .where(
+          (item) => _matchesFilters(item) && !BookBlocklist.contains(item),
+        )
+        .toList(growable: false);
     if (items.isEmpty) {
       final secondaryActive = _filtersEnabled && _filters.isActive;
       final ratingActive = _filtersEnabled && _minimumScore > 0;
@@ -1995,7 +2001,9 @@ class _SearchPageState extends State<SearchPage> {
                             key: ValueKey(('search-row', item.kind, item.id)),
                             item: item,
                             onTap: () => _openItem(item),
-                            onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
+                            onLongPress: () => unawaited(
+                              BookBlocklist.confirmAndBlock(context, item),
+                            ),
                           ),
                         );
                       },
