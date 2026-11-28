@@ -2021,7 +2021,9 @@ class _SearchPageState extends State<SearchPage> {
                             showLength: true,
                             titleSize: 15,
                             onTap: () => _openItem(item),
-                            onLongPress: () => unawaited(BookBlocklist.confirmAndBlock(context, item)),
+                            onLongPress: () => unawaited(
+                              BookBlocklist.confirmAndBlock(context, item),
+                            ),
                           ),
                         );
                       }, childCount: items.length),
