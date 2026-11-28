@@ -1063,11 +1063,11 @@ class _SearchPageState extends State<SearchPage> {
     });
   }
 
-  @override
   void _onBlocklistChanged() {
     if (mounted) setState(() {});
   }
 
+  @override
   void dispose() {
     if (isWindowsDesktop) DesktopShellState.exitSearch();
     ++_requestGeneration;
@@ -1896,7 +1896,7 @@ class _SearchPageState extends State<SearchPage> {
         ),
       );
     }
-    final items = feed.items.where(_matchesFilters).toList(growable: false);
+    final items = feed.items.where((item) => _matchesFilters(item) && !BookBlocklist.contains(item)).toList(growable: false);
     if (items.isEmpty) {
       final secondaryActive = _filtersEnabled && _filters.isActive;
       final ratingActive = _filtersEnabled && _minimumScore > 0;
