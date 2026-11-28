@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
 import '../models/rank.dart';
+import '../services/book_blocklist.dart';
 import '../services/api_client.dart';
 import '../services/desktop_platform.dart';
 import '../services/rank_cache.dart';
@@ -465,6 +466,9 @@ class _RankRow extends StatelessWidget {
       key: ValueKey('rank_entry_${entry.id}'),
       semanticLabel: '第${entry.position}名 ${entry.title}',
       onTap: onTap,
+      onLongPress: () => unawaited(
+        BookBlocklist.confirmAndBlock(context, entry.toMediaItem()),
+      ),
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
