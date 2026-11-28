@@ -216,7 +216,7 @@ class _SettingsPageState extends State<SettingsPage> {
       SettingsCategory(
         icon: Icons.block,
         title: '内容屏蔽',
-        subtitle: '按作品或标题关键词隐藏不想看的内容',
+        subtitle: '按标题关键词隐藏搜索结果中的作品',
         pageBuilder: (_) => const ContentBlocklistPage(),
         items: const [],
       ),
