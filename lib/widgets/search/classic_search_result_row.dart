@@ -13,11 +13,13 @@ import 'search_media_tile.dart';
 class ClassicSearchResultRow extends StatelessWidget {
   final MediaItem item;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   const ClassicSearchResultRow({
     super.key,
     required this.item,
     required this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -27,6 +29,7 @@ class ClassicSearchResultRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
           decoration: BoxDecoration(

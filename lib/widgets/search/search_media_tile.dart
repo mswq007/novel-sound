@@ -34,10 +34,16 @@ String searchMediaMeta(MediaItem item) => joinMetaSegments([
 
 /// MediaItem adapter for the upstream `NovelRow` result grammar.
 class SearchNovelRow extends StatelessWidget {
-  const SearchNovelRow({super.key, required this.item, required this.onTap});
+  const SearchNovelRow({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   final MediaItem item;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +55,7 @@ class SearchNovelRow extends StatelessWidget {
       label: item.title,
       child: JellyTapSurface(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Container(
           padding: EdgeInsets.symmetric(
             vertical: style.isClassic ? style.entryGap : 13,
@@ -122,10 +129,12 @@ class SearchBookGridTile extends StatelessWidget {
     super.key,
     required this.item,
     required this.onTap,
+    this.onLongPress,
   });
 
   final MediaItem item;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +145,7 @@ class SearchBookGridTile extends StatelessWidget {
       label: item.title,
       child: JellyTapSurface(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;

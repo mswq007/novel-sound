@@ -19,6 +19,7 @@ import '../services/shell_visibility.dart';
 import '../services/home_continue_preferences.dart';
 import '../services/home_page_affinity.dart';
 import '../services/library_store.dart';
+import '../services/book_blocklist.dart';
 import '../widgets/home/classic_home_feed_states.dart';
 import '../widgets/home/classic_home_skeleton.dart';
 import '../widgets/home/classic_home_stream_footer.dart';
@@ -192,6 +193,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void initState() {
     super.initState();
+    BookBlocklist.revision.addListener(_onBlocklistChanged);
+    unawaited(BookBlocklist.load());
     final store = LibraryStore.instance;
     if (store.isInitialized) {
       _historyListenable = store.historyListenable
@@ -206,6 +209,12 @@ class _HomePageState extends ConsumerState<HomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(homeProvider.notifier).load();
     });
+  }
+
+  void _onBlocklistChanged() {
+    if (!mounted) return;
+    _localRevision++;
+    setState(() {});
   }
 
   void _onLocalDataChanged() {
@@ -270,6 +279,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void dispose() {
     _loadMoreTimer?.cancel();
+    BookBlocklist.revision.removeListener(_onBlocklistChanged);
     shellVisibleTab.removeListener(_onShellVisibility);
     _historyListenable?.removeListener(_onLocalDataChanged);
     HomeContinuePreferences.instance.dismissedId.removeListener(
@@ -342,7 +352,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final kind = _kindOf(state);
     return [
       for (final item in state.items)
-        if (item.kind == kind) item,
+        if (item.kind == kind && !BookBlocklist.contains(item))
+          item,
     ];
   }
 
@@ -889,6 +900,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               titleSize: classic ? 15 : homeCardTitleSize,
               archiveCode: classic ? null : homeFileCode(item),
               onTap: () => _openItem(item),
+              onLongPress: () => unawaited(
+                BookBlocklist.confirmAndBlock(context, item),
+              ),
             ),
           );
         }, childCount: entries.length),

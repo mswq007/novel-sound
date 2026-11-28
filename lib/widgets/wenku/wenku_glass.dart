@@ -406,6 +406,7 @@ class LiquidGlass extends StatefulWidget {
     this.radius = 28,
     this.padding = EdgeInsets.zero,
     this.onTap,
+    this.onLongPress,
     this.haptic = HapticCue.action,
     this.semanticLabel,
     this.elevated = false,
@@ -425,6 +426,7 @@ class LiquidGlass extends StatefulWidget {
   final double radius;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final HapticCue? haptic;
   final String? semanticLabel;
   final bool elevated;
@@ -479,6 +481,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
                   setState(() => _iconActivation++);
                   widget.onTap!();
                 },
+          onLongPress: widget.onLongPress,
           onTapCancel: widget.onTap == null
               ? null
               : () => setState(() => _cancelledPress = true),
@@ -1190,12 +1193,14 @@ class JellyTapSurface extends StatefulWidget {
     this.tapKey,
     required this.child,
     required this.onTap,
+    this.onLongPress,
     this.haptic = HapticCue.action,
   });
 
   final Widget child;
   final Key? tapKey;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final HapticCue? haptic;
 
   @override
@@ -1241,6 +1246,7 @@ class _JellyTapSurfaceState extends State<JellyTapSurface> {
                   setState(() => _iconActivation++);
                   widget.onTap!();
                 },
+          onLongPress: widget.onLongPress,
           child: ArchiveIconContact(
             pressed: _pressed,
             activation: _iconActivation,
