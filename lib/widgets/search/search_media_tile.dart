@@ -34,7 +34,12 @@ String searchMediaMeta(MediaItem item) => joinMetaSegments([
 
 /// MediaItem adapter for the upstream `NovelRow` result grammar.
 class SearchNovelRow extends StatelessWidget {
-  const SearchNovelRow({super.key, required this.item, required this.onTap, this.onLongPress});
+  const SearchNovelRow({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   final MediaItem item;
   final VoidCallback onTap;
