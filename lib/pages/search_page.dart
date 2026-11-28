@@ -11,6 +11,7 @@ import '../models/media_item.dart';
 import '../models/media_id.dart';
 import '../models/search_discovery.dart';
 import '../services/api_client.dart';
+import '../services/content_blocklist.dart';
 import '../services/drama_feature_preferences.dart';
 import '../services/app_theme_style.dart';
 import '../services/backend_transport.dart';
@@ -328,6 +329,8 @@ class _SearchPageState extends State<SearchPage> {
         .indexOf(widget.initialCategory)
         .clamp(0, _categories.length - 1);
     _scrollController.addListener(_onScroll);
+    ContentBlocklist.instance.addListener(_onBlocklistChanged);
+    unawaited(ContentBlocklist.instance.load());
     _loadHistory();
     unawaited(_loadLayout());
     unawaited(_loadMinimumScore());
@@ -445,7 +448,9 @@ class _SearchPageState extends State<SearchPage> {
 
   /// 当前结果视口的完整过滤:评分 + 只对番茄关键词结果生效的二次筛选。
   bool _matchesFilters(MediaItem item) =>
-      _matchesScore(item) && (!_filtersEnabled || _filters.matches(item));
+      !ContentBlocklist.instance.blocks(item) &&
+      _matchesScore(item) &&
+      (!_filtersEnabled || _filters.matches(item));
 
   /// 应用一组新的二次筛选,并在需要时补一次分页检查。
   ///
@@ -1060,8 +1065,15 @@ class _SearchPageState extends State<SearchPage> {
     });
   }
 
+  void _onBlocklistChanged() {
+    if (!mounted) return;
+    setState(() {});
+    _scheduleLoadMoreIfNeeded(_tabIndex, _requestGeneration);
+  }
+
   @override
   void dispose() {
+    ContentBlocklist.instance.removeListener(_onBlocklistChanged);
     if (isWindowsDesktop) DesktopShellState.exitSearch();
     ++_requestGeneration;
     ++_suggestGeneration;
