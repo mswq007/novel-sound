@@ -177,6 +177,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   /// the identity check below is also exactly the invalidation signal.
   List<Widget>? _blocksBody;
   List<HomeCell>? _blocksCells;
+  int? _blocksBlocklistRevision;
   int? _blocksTabIndex;
   String? _blocksLeadKey;
   double? _blocksWidth;
@@ -742,9 +743,13 @@ class _HomePageState extends ConsumerState<HomePage> {
     final titleScale = scaler.scale(15);
     final metaScale = scaler.scale(11);
     final leadKey = lead == null ? null : '${lead.kind}:${lead.id}';
+    // 拉黑名单变化时，原始 cell 数据实例不会变；把名单 revision 纳入
+    // 缓存键，否则 setState 后仍会复用含有已拉黑作品的旧卡片网格。
+    final blocklistRevision = BookBlocklist.revision.value;
     final cached = _blocksBody;
     if (cached != null &&
         identical(_blocksCells, cells) &&
+        _blocksBlocklistRevision == blocklistRevision &&
         _blocksTabIndex == state.tabIndex &&
         _blocksLeadKey == leadKey &&
         _blocksWidth == gridWidth &&
@@ -753,6 +758,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       return cached;
     }
     _blocksCells = cells;
+    _blocksBlocklistRevision = blocklistRevision;
     _blocksTabIndex = state.tabIndex;
     _blocksLeadKey = leadKey;
     _blocksWidth = gridWidth;
@@ -778,7 +784,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       for (final item in homeCellEntries(cell)) {
         // 以书为主：推荐页的卡片流里混着短剧、漫画和听书，这里只留当前
         // 分类的书；其余媒介在自己的分类里出现。
-        if (item.kind != kind) continue;
+        if (item.kind != kind || BookBlocklist.contains(item)) continue;
         final key = '${item.kind}:${item.id}';
         // 主视觉已经在上面独占一张卡，网格里不再重复。
         if (key == leadKey || !seen.add(key)) continue;
@@ -810,6 +816,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       // 当前分类上——真机上「听书第二次加载变成推荐」就是这么来的。
       _blocksBody = null;
       _blocksCells = null;
+      _blocksBlocklistRevision = null;
       _blocksTabIndex = null;
       _blocksLeadKey = null;
       _blocksWidth = null;
