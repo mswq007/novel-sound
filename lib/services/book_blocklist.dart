@@ -33,7 +33,10 @@ class BookBlocklist {
     revision.value++;
   }
 
-  static Future<void> confirmAndBlock(BuildContext context, MediaItem item) async {
+  static Future<void> confirmAndBlock(
+    BuildContext context,
+    MediaItem item,
+  ) async {
     await load();
     if (!context.mounted) return;
     final alreadyBlocked = contains(item);
