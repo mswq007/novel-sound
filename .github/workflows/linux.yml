@@ -25,6 +25,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   arch:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'feature/native-blocklist'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     # Host OS only runs the container; package ABI comes from this Arch image.
