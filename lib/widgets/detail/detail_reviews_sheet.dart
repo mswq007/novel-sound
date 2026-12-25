@@ -17,7 +17,7 @@ Future<void> showDetailReviewsSheet(
   required String title,
   required BookCommentPage initialComments,
   ReviewReplyLoader? replyLoader,
-  Future<BookCommentPage> Function(int offset)? loader,
+  Future<BookCommentPage> Function(String cursor)? loader,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -48,7 +48,7 @@ class DetailReviewsSheet extends StatefulWidget {
   final String title;
   final BookCommentPage initialComments;
   final ReviewReplyLoader? replyLoader;
-  final Future<BookCommentPage> Function(int offset)? loader;
+  final Future<BookCommentPage> Function(String cursor)? loader;
 
   const DetailReviewsSheet({
     super.key,
@@ -67,7 +67,7 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
   final ScrollController _scroll = ScrollController();
   late List<BookComment> _comments;
   late int _total;
-  late int _nextOffset;
+  late String _nextCursor;
   late bool _hasMore;
   bool _loading = false;
   String? _error;
@@ -77,7 +77,11 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
     super.initState();
     _comments = List.of(widget.initialComments.comments);
     _total = widget.initialComments.totalCount;
-    _nextOffset = widget.initialComments.nextOffset;
+    _nextCursor = widget.initialComments.nextCursor.isNotEmpty
+        ? widget.initialComments.nextCursor
+        : (widget.initialComments.nextOffset > 0
+            ? '${widget.initialComments.nextOffset}'
+            : '');
     _hasMore = widget.initialComments.hasMore;
 
     _scroll.addListener(_onScroll);
@@ -108,11 +112,11 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
     try {
       final BookCommentPage page;
       if (widget.loader != null) {
-        page = await widget.loader!(_nextOffset);
+        page = await widget.loader!(_nextCursor);
       } else {
         page = await ApiClient.instance.bookComments(
           widget.bookId,
-          offset: _nextOffset,
+          cursor: _nextCursor,
           count: 20,
         );
       }
@@ -120,7 +124,9 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
       setState(() {
         _comments.addAll(page.comments);
         _total = page.totalCount > 0 ? page.totalCount : _total;
-        _nextOffset = page.nextOffset;
+        _nextCursor = page.nextCursor.isNotEmpty
+            ? page.nextCursor
+            : (page.nextOffset > 0 ? '${page.nextOffset}' : '');
         _hasMore = page.hasMore;
         _loading = false;
       });
