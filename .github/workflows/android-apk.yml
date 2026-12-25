@@ -445,9 +445,7 @@ jobs:
       # the pub get below still has to run because the release build needs the
       # resolved package config and the regenerated plugin registrant.
       - name: Compile release APK (ARM64 only)
-        # --split-per-abi produces one APK per ABI (app-arm64-v8a-release.apk,
-        # app-armeabi-v7a-release.apk) instead of a fat APK, so a 32-bit
-        # device does not download the ARM64 native libraries and vice versa.
+        # The build targets ARM64 only and publishes a single ARM64 APK.
         # Keep pub enabled to regenerate the release plugin registrant after tests.
         env:
           FQAPP_COEXIST: "true"
@@ -602,8 +600,6 @@ jobs:
             printf 'Rust core: `fqapi_core` (flutter_rust_bridge `%s`)\n\n' "$FRB_VERSION"
             printf 'Rust core library SHA-256 (arm64-v8a): `%s`\n\n' \
               "$(sha256sum android/app/src/main/jniLibs/arm64-v8a/libfqapi_core.so | cut -d ' ' -f 1)"
-            printf 'Rust core library SHA-256 (armeabi-v7a): `%s`\n\n' \
-              "$(sha256sum android/app/src/main/jniLibs/armeabi-v7a/libfqapi_core.so | cut -d ' ' -f 1)"
             # Only a build that actually restored the release signing identity
             # may claim the formal release signature. Anything else (missing
             # secrets, fork PR) is unsigned: say so plainly, print no
