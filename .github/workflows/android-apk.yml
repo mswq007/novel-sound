@@ -339,7 +339,7 @@ jobs:
       - name: Check the Android Rust core libraries
         run: |
           mkdir -p build/ci-artifacts
-          # Both ABIs are built by the script above; each library gets the
+          # ARM64 library is built by the script above; it gets the
           # same gates (bridge symbols exported, 16 KiB ELF layout).
           for abi in arm64-v8a; do
             so=android/app/src/main/jniLibs/$abi/libfqapi_core.so
@@ -374,7 +374,7 @@ jobs:
           # H.264。jniLibs 是 gitignored 的:漏了这一步,打出来的包就没有
           # 转码器,客户端会静默退回"该集暂不支持播放",而不是构建失败。
           bash third_party/bytevc2/build.sh android arm64
-                    for abi in arm64-v8a armeabi-v7a; do
+                    for abi in arm64-v8a; do
             so="android/app/src/main/jniLibs/$abi/libbvc2transcode.so"
             test -s "$so"
             # configure 不校验 --enable-decoder 的取值:补丁没生效时构建照样
@@ -444,7 +444,7 @@ jobs:
       # The trade-off is one extra Flutter SDK install on the gate's runner;
       # the pub get below still has to run because the release build needs the
       # resolved package config and the regenerated plugin registrant.
-      - name: Compile release APKs (ARM64 + ARMv7)
+      - name: Compile release APK (ARM64 only)
         # --split-per-abi produces one APK per ABI (app-arm64-v8a-release.apk,
         # app-armeabi-v7a-release.apk) instead of a fat APK, so a 32-bit
         # device does not download the ARM64 native libraries and vice versa.
@@ -506,9 +506,7 @@ jobs:
           # actually applied. Without the secrets the package is unsigned, so
           # pinning a certificate there could never pass; every other check
           # (16 KiB alignment, packaged native libraries) still runs.
-          # Each split APK is verified with its own ABI, into its own report
-          # directory, so the two reports never overwrite each other.
-          for abi in arm64-v8a armeabi-v7a; do
+          for abi in arm64-v8a; do
             python3 scripts/verify_android_apk.py \
               --apk "build/app/outputs/flutter-apk/app-$abi-release.apk" \
               --abi "$abi" \
@@ -521,7 +519,7 @@ jobs:
           {
             printf 'App commit: %s\n' "$GITHUB_SHA"
             printf 'Rust core: fqapi_core (flutter_rust_bridge %s)\n' "$FRB_VERSION"
-            for abi in arm64-v8a armeabi-v7a; do
+            for abi in arm64-v8a; do
               printf 'Rust core library SHA-256 (%s): ' "$abi"
               sha256sum "android/app/src/main/jniLibs/$abi/libfqapi_core.so"
             done
