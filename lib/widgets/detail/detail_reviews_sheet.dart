@@ -85,11 +85,8 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
     _hasMore = widget.initialComments.hasMore;
 
     _scroll.addListener(_onScroll);
-    if (_comments.isEmpty) {
-      // An empty preview may mean the first request failed and was converted
-      // to an empty page. Always retry the first page when the sheet opens.
-      _loadMore(initial: true);
-    }
+    // Retry the first page when the preview is empty.
+    if (_comments.isEmpty) _loadMore(initial: true);
   }
 
   @override
