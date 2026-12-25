@@ -760,9 +760,11 @@ class ApiClient {
     // Book reviews now use the device-signed comment/list endpoint. Its
     // pagination token is opaque; offset remains as a compatibility input
     // for older callers and is only translated when no cursor is supplied.
-    final pageCursor = cursor.isNotEmpty
-        ? cursor
-        : (offset > 0 ? '$offset' : '');
+    const legacyCursorPrefix = 'legacy-offset:';
+    final forceLegacy = cursor.startsWith(legacyCursorPrefix);
+    final pageCursor = forceLegacy
+        ? cursor.substring(legacyCursorPrefix.length)
+        : (cursor.isNotEmpty ? cursor : (offset > 0 ? '$offset' : ''));
     final encodedBookId = Uri.encodeComponent(bookId);
     // The signed reviews endpoint is not reliable for every book/account.
     // Keep its error isolated so an HTTP 4xx/5xx, invalid envelope or decode
@@ -771,23 +773,25 @@ class ApiClient {
     // shelf books permanently showing no reviews.
     BookCommentPage? page;
     Object? primaryError;
-    try {
-      final response = await _get(
-        _url('/api/v1/books/$encodedBookId/reviews', {
-          'count': '$count',
-          if (pageCursor.isNotEmpty) 'cursor': pageCursor,
-        }),
-      );
-      page = await Isolate.run(
-        () => BookCommentPage.fromPayload(
-          _decodeEnvelope(response.statusCode, response.bodyBytes),
-        ),
-      );
-    } catch (error) {
-      primaryError = error;
-      AppLog.w('book-comments', '新版书评接口失败，改试旧接口: $error');
+    if (!forceLegacy) {
+      try {
+        final response = await _get(
+          _url('/api/v1/books/$encodedBookId/reviews', {
+            'count': '$count',
+            if (pageCursor.isNotEmpty) 'cursor': pageCursor,
+          }),
+        );
+        page = await Isolate.run(
+          () => BookCommentPage.fromPayload(
+            _decodeEnvelope(response.statusCode, response.bodyBytes),
+          ),
+        );
+      } catch (error) {
+        primaryError = error;
+        AppLog.w('book-comments', '新版书评接口失败，改试旧接口: $error');
+      }
+      if (page != null && page.comments.isNotEmpty) return page;
     }
-    if (page != null && page.comments.isNotEmpty) return page;
 
     // The legacy endpoint paginates by numeric offset. This also handles a
     // numeric cursor returned by the legacy page on subsequent requests.
@@ -815,7 +819,23 @@ class ApiClient {
       }
       legacyPage = const BookCommentPage();
     }
-    if (legacyPage.comments.isNotEmpty) return legacyPage;
+    if (legacyPage.comments.isNotEmpty) {
+      // Pin pagination to the endpoint that produced page one. A numeric
+      // offset is not a valid opaque cursor for the signed reviews endpoint;
+      // returning an explicit marker prevents later pages from switching
+      // sources if the reviews endpoint recovers mid-scroll.
+      return BookCommentPage(
+        comments: legacyPage.comments,
+        totalCount: legacyPage.totalCount,
+        scoreCount: legacyPage.scoreCount,
+        scoreContext: legacyPage.scoreContext,
+        hasMore: legacyPage.hasMore,
+        nextOffset: legacyPage.nextOffset,
+        nextCursor: legacyPage.hasMore && legacyPage.nextOffset > 0
+            ? legacyCursorPrefix + legacyPage.nextOffset.toString()
+            : legacyPage.nextCursor,
+      );
+    }
 
     // Preserve counters/tokens from whichever endpoint supplied a valid page.
     final primaryPage = page ?? const BookCommentPage();
