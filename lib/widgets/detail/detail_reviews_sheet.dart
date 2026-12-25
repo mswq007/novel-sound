@@ -85,8 +85,10 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
     _hasMore = widget.initialComments.hasMore;
 
     _scroll.addListener(_onScroll);
-    if (_comments.isEmpty && _hasMore) {
-      _loadMore();
+    if (_comments.isEmpty) {
+      // An empty preview may mean the first request failed and was converted
+      // to an empty page. Always retry the first page when the sheet opens.
+      _loadMore(initial: true);
     }
   }
 
@@ -103,8 +105,8 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
     }
   }
 
-  Future<void> _loadMore() async {
-    if (_loading || !_hasMore) return;
+  Future<void> _loadMore({bool initial = false}) async {
+    if (_loading || (!_hasMore && !initial)) return;
     setState(() {
       _loading = true;
       _error = null;
