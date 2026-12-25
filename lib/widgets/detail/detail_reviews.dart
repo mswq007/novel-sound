@@ -52,7 +52,11 @@ class DetailReviews extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (page.isEmpty && page.totalCount == 0) return const SizedBox.shrink();
+    // Keep the entry point visible even when the preview request failed or
+    // returned an empty page. The all-reviews sheet can retry independently.
+    if (page.isEmpty && page.totalCount == 0 && onOpenAll == null) {
+      return const SizedBox.shrink();
+    }
     final totalCount = page.totalCount > 0
         ? page.totalCount
         : page.comments.length;
