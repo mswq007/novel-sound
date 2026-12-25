@@ -764,56 +764,78 @@ class ApiClient {
         ? cursor
         : (offset > 0 ? '$offset' : '');
     final encodedBookId = Uri.encodeComponent(bookId);
-    final response = await _get(
-      _url('/api/v1/books/$encodedBookId/reviews', {
-        'count': '$count',
-        if (pageCursor.isNotEmpty) 'cursor': pageCursor,
-      }),
-    );
-    final status = response.statusCode;
-    final bytes = response.bodyBytes;
-    final page = await Isolate.run(
-      () => BookCommentPage.fromPayload(_decodeEnvelope(status, bytes)),
-    );
+    // The signed reviews endpoint is not reliable for every book/account.
+    // Keep its error isolated so an HTTP 4xx/5xx, invalid envelope or decode
+    // failure cannot prevent trying the older endpoint. Previously fallback
+    // only happened for a successful-but-empty response, which left many
+    // shelf books permanently showing no reviews.
+    BookCommentPage? page;
+    Object? primaryError;
+    try {
+      final response = await _get(
+        _url('/api/v1/books/$encodedBookId/reviews', {
+          'count': '$count',
+          if (pageCursor.isNotEmpty) 'cursor': pageCursor,
+        }),
+      );
+      page = await Isolate.run(
+        () => BookCommentPage.fromPayload(
+          _decodeEnvelope(response.statusCode, response.bodyBytes),
+        ),
+      );
+    } catch (error) {
+      primaryError = error;
+      AppLog.w('book-comments', '新版书评接口失败，改试旧接口: $error');
+    }
+    if (page != null && page.comments.isNotEmpty) return page;
 
-    // The device-signed comment/list API is not available for every book
-    // context/account. A successful HTTP 200 can still contain an empty
-    // data_list while the legacy book-comments endpoint has real entries.
-    // Fall back to the legacy endpoint rather than rendering a false
-    // "暂无评论" state. The legacy endpoint paginates by numeric offset.
-    if (page.comments.isNotEmpty) return page;
+    // The legacy endpoint paginates by numeric offset. This also handles a
+    // numeric cursor returned by the legacy page on subsequent requests.
     final legacyOffset = int.tryParse(pageCursor) ??
         (offset > 0 ? offset : 0);
-    final legacyResponse = await _get(
-      _url('/api/v1/books/$encodedBookId/comments', {
-        'count': '$count',
-        'offset': '$legacyOffset',
-      }),
-    );
-    final legacyStatus = legacyResponse.statusCode;
-    final legacyBytes = legacyResponse.bodyBytes;
-    final legacyPage = await Isolate.run(
-      () => BookCommentPage.fromPayload(
-        _decodeEnvelope(legacyStatus, legacyBytes),
-      ),
-    );
+    BookCommentPage legacyPage;
+    try {
+      final legacyResponse = await _get(
+        _url('/api/v1/books/$encodedBookId/comments', {
+          'count': '$count',
+          'offset': '$legacyOffset',
+        }),
+      );
+      legacyPage = await Isolate.run(
+        () => BookCommentPage.fromPayload(
+          _decodeEnvelope(legacyResponse.statusCode, legacyResponse.bodyBytes),
+        ),
+      );
+    } catch (legacyError) {
+      AppLog.w('book-comments', '旧版书评接口也失败: $legacyError');
+      if (page == null) {
+        // Do not turn two transport failures into a misleading empty state.
+        if (primaryError != null) throw primaryError;
+        rethrow;
+      }
+      legacyPage = const BookCommentPage();
+    }
     if (legacyPage.comments.isNotEmpty) return legacyPage;
 
-    // Preserve useful counters from the new endpoint if both list sources
-    // are empty, but do not silently discard an upstream pagination token.
+    // Preserve counters/tokens from whichever endpoint supplied a valid page.
+    final primaryPage = page ?? const BookCommentPage();
     return BookCommentPage(
       comments: const [],
-      totalCount: page.totalCount > 0 ? page.totalCount : legacyPage.totalCount,
-      scoreCount: page.scoreCount > 0 ? page.scoreCount : legacyPage.scoreCount,
-      scoreContext: page.scoreContext.isNotEmpty
-          ? page.scoreContext
+      totalCount: primaryPage.totalCount > 0
+          ? primaryPage.totalCount
+          : legacyPage.totalCount,
+      scoreCount: primaryPage.scoreCount > 0
+          ? primaryPage.scoreCount
+          : legacyPage.scoreCount,
+      scoreContext: primaryPage.scoreContext.isNotEmpty
+          ? primaryPage.scoreContext
           : legacyPage.scoreContext,
-      hasMore: page.hasMore || legacyPage.hasMore,
+      hasMore: primaryPage.hasMore || legacyPage.hasMore,
       nextOffset: legacyPage.nextOffset > 0
           ? legacyPage.nextOffset
-          : page.nextOffset,
-      nextCursor: page.nextCursor.isNotEmpty
-          ? page.nextCursor
+          : primaryPage.nextOffset,
+      nextCursor: primaryPage.nextCursor.isNotEmpty
+          ? primaryPage.nextCursor
           : legacyPage.nextCursor,
     );
   }
