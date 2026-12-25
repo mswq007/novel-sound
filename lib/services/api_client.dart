@@ -750,7 +750,7 @@ class ApiClient {
     );
   }
 
-  /// Book reviews plus the counters shown above them.
+  /// Book reviews plus the counters shown above them, using the upstream cursor.
   Future<BookCommentPage> bookComments(
     String bookId, {
     int count = 20,
