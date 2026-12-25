@@ -141,6 +141,24 @@ void main() {
       final transport = MockClient((request) async {
         requests.add(request);
         if (request.url.path.endsWith('/reviews')) {
+          // Simulate the signed endpoint recovering after the first page.
+          // A legacy page-two request must not switch to this source.
+          if (requests.where((r) => r.url.path.endsWith('/reviews')).length > 1) {
+            return http.Response(
+              jsonEncode({
+                'code': 0,
+                'data': {
+                  'data_list': [
+                    {'comment': {
+                      'comment_id': 'wrong-source',
+                      'common': {'content': {'text': '不能混入新版分页'}},
+                    }},
+                  ],
+                },
+              }),
+              200,
+            );
+          }
           return http.Response('upstream unavailable', 503);
         }
         final offset = request.url.queryParameters['offset'];
@@ -181,15 +199,20 @@ void main() {
         '/api/v1/books/book-1/comments',
       ]);
 
+      expect(first.nextCursor, 'legacy-offset:1');
+
       requests.clear();
-      final second = await api.bookComments('book-1', count: 1, cursor: '1');
+      final second = await api.bookComments(
+        'book-1',
+        count: 1,
+        cursor: first.nextCursor,
+      );
       expect(second.comments.single.text, '旧接口第二页');
       expect(second.hasMore, isFalse);
       expect(requests.map((r) => r.url.path), [
-        '/api/v1/books/book-1/reviews',
         '/api/v1/books/book-1/comments',
       ]);
-      expect(requests.last.url.queryParameters['offset'], '1');
+      expect(requests.single.url.queryParameters['offset'], '1');
     },
   );
 
