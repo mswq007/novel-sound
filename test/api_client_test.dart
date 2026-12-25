@@ -138,12 +138,14 @@ void main() {
     'book reviews fall back to legacy endpoint on HTTP errors and keep paging',
     () async {
       final requests = <http.Request>[];
+      var reviewsCalls = 0;
       final transport = MockClient((request) async {
         requests.add(request);
         if (request.url.path.endsWith('/reviews')) {
+          reviewsCalls++;
           // Simulate the signed endpoint recovering after the first page.
           // A legacy page-two request must not switch to this source.
-          if (requests.where((r) => r.url.path.endsWith('/reviews')).length > 1) {
+          if (reviewsCalls > 1) {
             return http.Response(
               jsonEncode({
                 'code': 0,
