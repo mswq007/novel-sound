@@ -824,19 +824,22 @@ class ApiClient {
       // offset is not a valid opaque cursor for the signed reviews endpoint;
       // returning an explicit marker prevents later pages from switching
       // sources if the reviews endpoint recovers mid-scroll.
+      // Some legacy responses omit has_more/next_offset but still include the
+      // total comment count. Infer continuation from the number already read.
       final nextLegacyOffset = legacyPage.nextOffset > legacyOffset
           ? legacyPage.nextOffset
           : legacyOffset + legacyPage.comments.length;
+      final legacyHasMore = legacyPage.hasMore ||
+          legacyPage.nextOffset > legacyOffset ||
+          (legacyPage.totalCount > nextLegacyOffset);
       return BookCommentPage(
         comments: legacyPage.comments,
         totalCount: legacyPage.totalCount,
         scoreCount: legacyPage.scoreCount,
         scoreContext: legacyPage.scoreContext,
-        hasMore: legacyPage.hasMore,
-        nextOffset: legacyPage.hasMore
-            ? nextLegacyOffset
-            : legacyPage.nextOffset,
-        nextCursor: legacyPage.hasMore
+        hasMore: legacyHasMore,
+        nextOffset: legacyHasMore ? nextLegacyOffset : legacyPage.nextOffset,
+        nextCursor: legacyHasMore
             ? legacyCursorPrefix + nextLegacyOffset.toString()
             : legacyPage.nextCursor,
       );
