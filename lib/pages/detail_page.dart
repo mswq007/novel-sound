@@ -614,15 +614,15 @@ class _DetailPageState extends State<DetailPage> {
   /// Offset-based review paging, under the same offline rule as
   /// [_replyLoader]: injected-loader callers drive their own data, and the
   /// 「全部书评」 affordance stays hidden for them.
-  Future<BookCommentPage> Function(int offset)? _commentsLoader() {
+  Future<BookCommentPage> Function(String cursor)? _commentsLoader() {
     if (widget.detailLoader != null ||
         widget.directoryLoader != null ||
         widget.extrasLoader != null) {
       return null;
     }
     if (_contentId.isEmpty) return null;
-    return (offset) =>
-        ApiClient.instance.bookComments(_contentId, offset: offset);
+    return (cursor) =>
+        ApiClient.instance.bookComments(_contentId, cursor: cursor);
   }
 
   /// Appends the next review page. A failure keeps the loaded list and just
@@ -632,15 +632,19 @@ class _DetailPageState extends State<DetailPage> {
     if (loader == null || _commentsLoadingMore || !_comments.hasMore) return;
     final generation = _loadGeneration;
     final page = _comments;
-    final offset = page.nextOffset;
+    final cursor = page.nextCursor.isNotEmpty
+        ? page.nextCursor
+        : (page.nextOffset > 0 ? '${page.nextOffset}' : '');
     bool isCurrent() =>
         mounted &&
         generation == _loadGeneration &&
         identical(page, _comments) &&
-        offset == _comments.nextOffset;
+        cursor == (_comments.nextCursor.isNotEmpty
+            ? _comments.nextCursor
+            : (_comments.nextOffset > 0 ? '${_comments.nextOffset}' : ''));
     setState(() => _commentsLoadingMore = true);
     try {
-      final next = await loader(offset);
+      final next = await loader(cursor);
       if (!isCurrent()) return;
       setState(() {
         _comments = BookCommentPage(
@@ -652,6 +656,7 @@ class _DetailPageState extends State<DetailPage> {
           scoreContext: _comments.scoreContext,
           hasMore: next.hasMore,
           nextOffset: next.nextOffset,
+          nextCursor: next.nextCursor,
         );
         _commentsLoadingMore = false;
       });
