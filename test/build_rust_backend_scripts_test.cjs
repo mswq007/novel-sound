@@ -103,27 +103,31 @@ test('the build scripts target Android ARM64 + ARMv7 with the project NDK and 16
   );
 });
 
-test('the APK workflow builds and verifies both ABIs', () => {
+test('the APK workflow builds and publishes ARM64 only', () => {
   const workflow = fs.readFileSync(
     path.join(appDir, '.github', 'workflows', 'android-apk.yml'),
     'utf8',
   );
   assert.ok(
-    workflow.includes('armv7-linux-androideabi'),
-    'the APK workflow must install the 32-bit Rust target',
+    workflow.includes('--arm64-only'),
+    'the APK workflow must invoke the Rust build in ARM64-only mode',
   );
   assert.ok(
-    workflow.includes('--split-per-abi'),
-    'the APK workflow must split the APK per ABI instead of shipping one arm64-only package',
+    workflow.includes('flutter build apk --release') &&
+      workflow.includes('--target-platform android-arm64'),
+    'the APK workflow must build an Android ARM64 release',
   );
   assert.ok(
-    workflow.includes('app-$abi-release.apk') ||
-      workflow.includes('app-armeabi-v7a-release.apk'),
-    'the APK workflow must verify the 32-bit APK',
+    workflow.includes('app-arm64-v8a-release.apk'),
+    'the APK workflow must verify the ARM64 APK',
   );
   assert.ok(
-    workflow.includes('fqapp-armv7-'),
-    'the APK workflow must upload a separate 32-bit artifact',
+    workflow.includes('fqapp-arm64-'),
+    'the APK workflow must publish one ARM64 artifact',
+  );
+  assert.ok(
+    !/fqapp-armv7-|app-armeabi-v7a-release\.apk/.test(workflow),
+    'the APK workflow must not publish a 32-bit APK',
   );
 });
 
