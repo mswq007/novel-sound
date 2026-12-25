@@ -164,7 +164,7 @@ jobs:
           # not the floating `stable` channel: a new stable must not silently
           # change the toolchain a release was built with. Bump deliberately.
           toolchain: '1.99.1'
-          targets: aarch64-linux-android, armv7-linux-androideabi
+          targets: aarch64-linux-android
           components: rustfmt, clippy
 
       - name: Cache the Cargo build
@@ -334,14 +334,14 @@ jobs:
           } > build/ci-artifacts/bindings-digest.txt
 
       - name: Compile the Rust core for Android (ARM64 + ARMv7)
-        run: bash scripts/build_rust_backend.sh --skip-codegen
+        run: bash scripts/build_rust_backend.sh --skip-codegen --arm64-only
 
       - name: Check the Android Rust core libraries
         run: |
           mkdir -p build/ci-artifacts
           # Both ABIs are built by the script above; each library gets the
           # same gates (bridge symbols exported, 16 KiB ELF layout).
-          for abi in arm64-v8a armeabi-v7a; do
+          for abi in arm64-v8a; do
             so=android/app/src/main/jniLibs/$abi/libfqapi_core.so
             test -s "$so"
             nm_bin="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
@@ -374,8 +374,7 @@ jobs:
           # H.264。jniLibs 是 gitignored 的:漏了这一步,打出来的包就没有
           # 转码器,客户端会静默退回"该集暂不支持播放",而不是构建失败。
           bash third_party/bytevc2/build.sh android arm64
-          bash third_party/bytevc2/build.sh android armv7
-          for abi in arm64-v8a armeabi-v7a; do
+                    for abi in arm64-v8a armeabi-v7a; do
             so="android/app/src/main/jniLibs/$abi/libbvc2transcode.so"
             test -s "$so"
             # configure 不校验 --enable-decoder 的取值:补丁没生效时构建照样
@@ -456,7 +455,7 @@ jobs:
           FQ_FULL_PILOT_BOOK_IDS: ${{ github.event.inputs.full_pilot_book_ids }}
         run: |
           flutter build apk --release \
-            --target-platform android-arm,android-arm64 \
+            --target-platform android-arm64 \
             --split-per-abi \
             --dart-define=FQ_REMOTE_BASE_URL="${FQ_REMOTE_BASE_URL:-}" \
             --dart-define=FQ_FULL_PILOT_BOOK_IDS="${FQ_FULL_PILOT_BOOK_IDS:-}"
@@ -545,7 +544,7 @@ jobs:
           import pathlib
           import zipfile
           rows = []
-          for abi in ('arm64-v8a', 'armeabi-v7a'):
+          for abi in ('arm64-v8a',):
               apk = pathlib.Path(f'build/app/outputs/flutter-apk/app-{abi}-release.apk')
               with zipfile.ZipFile(apk) as archive:
                   native = [name for name in archive.namelist() if name.startswith('lib/') and name.endswith('.so')]
@@ -578,27 +577,6 @@ jobs:
             app/build/ci-artifacts/verification/arm64-v8a/*.sha256
             app/build/ci-artifacts/verification/arm64-v8a/*.log
 
-      - name: Upload ARMv7 (32-bit) APK and verification reports
-        id: artifact-armv7
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          # Same retention as the ARM64 artifact. Older 32-bit devices
-          # (including many e-readers) install this one; the ARM64 APK
-          # refuses to install on them.
-          name: fqapp-armv7-${{ steps.artifact-ids.outputs.safe_ref }}-${{ steps.artifact-ids.outputs.short_sha }}-${{ github.run_number }}
-          retention-days: 14
-          if-no-files-found: error
-          compression-level: 0
-          path: |
-            app/build/ci-artifacts/app-armeabi-v7a-release.apk
-            app/build/ci-artifacts/android-media-boundary.json
-            app/build/ci-artifacts/build-info.txt
-            app/build/ci-artifacts/rust-core-symbols-armeabi-v7a.txt
-            app/build/ci-artifacts/rust-core-program-headers-armeabi-v7a.txt
-            app/build/ci-artifacts/verification/armeabi-v7a/*.json
-            app/build/ci-artifacts/verification/armeabi-v7a/*.sha256
-            app/build/ci-artifacts/verification/armeabi-v7a/*.log
-
       - name: Retain diagnostics if a build or APK check fails
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -617,7 +595,6 @@ jobs:
       - name: Write download summary
         env:
           ARTIFACT_URL_ARM64: ${{ steps.artifact-arm64.outputs.artifact-url }}
-          ARTIFACT_URL_ARMV7: ${{ steps.artifact-armv7.outputs.artifact-url }}
           HAS_RELEASE_SIGNING: ${{ steps.signing.outputs.has_release_signing }}
         run: |
           {
