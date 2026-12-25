@@ -188,12 +188,9 @@ Map<String, dynamic>? resolveCommentData(Map<String, dynamic> payload) {
   return Map<String, dynamic>.from(data);
 }
 
-/// Parses the `/novel/commentapi/comment/list/` response used by paragraph
-/// comments (段评).
-///
-/// That service nests each entry as `data_list[i].comment` and reports page
-/// counters under `common_list_info`, unlike the book-review endpoint's flat
-/// `comment[]` plus `comment_cnt`. Both are normalized to [BookCommentPage].
+/// Parses the device-signed `/novel/commentapi/comment/list/` response used
+/// by book reviews and paragraph comments. Both nest entries as
+/// `data_list[i].comment` and report page counters under `common_list_info`.
 BookCommentPage parseParagraphComments(Map<String, dynamic> payload) {
   // Any non-success business code means there is no usable page (103001
   // "invalid param", 1301008 "no available speech text", ...). Returning an
