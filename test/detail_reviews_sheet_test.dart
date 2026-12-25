@@ -198,6 +198,13 @@ void main() {
                   totalCount: 0,
                   hasMore: false,
                 ),
+                // The sheet retries an empty preview; keep this test offline
+                // and verify the successful empty response renders the empty state.
+                loader: (cursor) async => const BookCommentPage(
+                  comments: [],
+                  totalCount: 0,
+                  hasMore: false,
+                ),
               ),
               child: const Text('打开空书评'),
             ),
