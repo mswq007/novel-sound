@@ -303,7 +303,9 @@ void main() {
       expect(page.comments.single.diggCount, 4);
     });
 
-    test('new book review pages preserve opaque cursors and parse nested reviews', () {
+    test(
+      'new book review pages preserve opaque cursors and parse nested reviews',
+      () {
       final payload = {
         'code': 0,
         'data': {
@@ -355,7 +357,8 @@ void main() {
       expect(page.comments.single.replyCount, 3);
       expect(page.comments.single.readSeconds, 7200);
       expect(page.comments.single.isAuthor, isTrue);
-    });
+      },
+    );
 
     test('a business error yields an empty page', () {
       expect(parseParagraphComments({'code': 103001}).isEmpty, isTrue);
