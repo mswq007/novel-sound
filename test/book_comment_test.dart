@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fqapp/models/book_comment.dart';
 
 /// Covers both legacy and device-signed `/api/v1/books/{id}/reviews` payloads.
-/// and a 0-10 integer `score`, while the page counters sit next to the list.
+/// Legacy entries carry a 0-10 score and page counters beside the list.
 void main() {
   Map<String, dynamic> payload({Map<String, dynamic>? overrides}) => {
     'data': {
