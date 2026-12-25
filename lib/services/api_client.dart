@@ -753,13 +753,20 @@ class ApiClient {
   /// Book reviews plus the counters shown above them.
   Future<BookCommentPage> bookComments(
     String bookId, {
-    int count = 10,
+    int count = 20,
     int offset = 0,
+    String cursor = '',
   }) async {
+    // Book reviews now use the device-signed comment/list endpoint. Its
+    // pagination token is opaque; offset remains as a compatibility input
+    // for older callers and is only translated when no cursor is supplied.
+    final pageCursor = cursor.isNotEmpty
+        ? cursor
+        : (offset > 0 ? '$offset' : '');
     final response = await _get(
-      _url('/api/v1/books/${Uri.encodeComponent(bookId)}/comments', {
+      _url('/api/v1/books/${Uri.encodeComponent(bookId)}/reviews', {
         'count': '$count',
-        'offset': '$offset',
+        if (pageCursor.isNotEmpty) 'cursor': pageCursor,
       }),
     );
     final status = response.statusCode;
