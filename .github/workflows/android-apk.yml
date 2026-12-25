@@ -89,6 +89,8 @@ env:
   CMAKE_BUILD_PARALLEL_LEVEL: '2'
   CARGO_BUILD_JOBS: '2'
   CARGO_TERM_COLOR: always
+  # Keep Gradle's native-library verifier in sync with the ARM64-only package.
+  FQAPP_ANDROID_ABIS: 'arm64-v8a'
 
 jobs:
   apk:

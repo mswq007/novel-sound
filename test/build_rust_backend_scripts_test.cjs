@@ -112,6 +112,20 @@ test('the APK workflow builds and publishes ARM64 only', () => {
     workflow.includes('--arm64-only'),
     'the APK workflow must invoke the Rust build in ARM64-only mode',
   );
+  assert.match(
+    workflow,
+    /FQAPP_ANDROID_ABIS:\s*'arm64-v8a'/,
+    'Gradle native-library verification must check only the packaged ARM64 ABI',
+  );
+  const gradle = fs.readFileSync(
+    path.join(appDir, 'android', 'app', 'build.gradle.kts'),
+    'utf8',
+  );
+  assert.match(
+    gradle,
+    /System\.getenv\("FQAPP_ANDROID_ABIS"\)[\s\S]*?"arm64-v8a" -> listOf\(Triple\("arm64-v8a", 2, 183\)\)/,
+    'the Gradle verifier must not require an ARMv7 library in an ARM64-only build',
+  );
   assert.ok(
     workflow.includes('flutter build apk --release') &&
       workflow.includes('--target-platform android-arm64'),
