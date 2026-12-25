@@ -112,14 +112,14 @@ void main() {
           200,
         );
       });
-    addTearDown(transport.close);
-    final api = ApiClient(
-      client: transport,
-      baseUrl: 'http://localhost:9000',
-    );
+      addTearDown(transport.close);
+      final api = ApiClient(
+        client: transport,
+        baseUrl: 'http://localhost:9000',
+      );
 
-    final first = await api.bookComments('book-1');
-    expect(requests.single.url.path, '/api/v1/books/book-1/reviews');
+      final first = await api.bookComments('book-1');
+      expect(requests.single.url.path, '/api/v1/books/book-1/reviews');
       expect(requests.single.url.queryParameters, {'count': '20'});
       expect(first.comments.single.text, '新版书评');
       expect(first.nextCursor, 'opaque-next');
