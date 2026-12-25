@@ -171,7 +171,6 @@ void main() {
               'code': 200,
               'data': {
                 'comment_cnt': 2,
-                // The old endpoint may omit has_more and next_offset.
                 'comment': [
                   {
                     'comment_id': firstPage ? 'legacy-1' : 'legacy-2',
