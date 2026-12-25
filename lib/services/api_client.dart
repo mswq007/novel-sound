@@ -824,15 +824,20 @@ class ApiClient {
       // offset is not a valid opaque cursor for the signed reviews endpoint;
       // returning an explicit marker prevents later pages from switching
       // sources if the reviews endpoint recovers mid-scroll.
+      final nextLegacyOffset = legacyPage.nextOffset > legacyOffset
+          ? legacyPage.nextOffset
+          : legacyOffset + legacyPage.comments.length;
       return BookCommentPage(
         comments: legacyPage.comments,
         totalCount: legacyPage.totalCount,
         scoreCount: legacyPage.scoreCount,
         scoreContext: legacyPage.scoreContext,
         hasMore: legacyPage.hasMore,
-        nextOffset: legacyPage.nextOffset,
-        nextCursor: legacyPage.hasMore && legacyPage.nextOffset > 0
-            ? legacyCursorPrefix + legacyPage.nextOffset.toString()
+        nextOffset: legacyPage.hasMore
+            ? nextLegacyOffset
+            : legacyPage.nextOffset,
+        nextCursor: legacyPage.hasMore
+            ? legacyCursorPrefix + nextLegacyOffset.toString()
             : legacyPage.nextCursor,
       );
     }
