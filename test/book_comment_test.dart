@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fqapp/models/book_comment.dart';
 
-/// Mirrors a live `/api/v1/books/{id}/comments` response: entries carry `text`
+/// Covers both legacy and device-signed `/api/v1/books/{id}/reviews` payloads.
 /// and a 0-10 integer `score`, while the page counters sit next to the list.
 void main() {
   Map<String, dynamic> payload({Map<String, dynamic>? overrides}) => {
@@ -301,6 +301,60 @@ void main() {
         },
       });
       expect(page.comments.single.diggCount, 4);
+    });
+
+    test('new book review pages preserve opaque cursors and parse nested reviews', () {
+      final payload = {
+        'code': 0,
+        'data': {
+          'common_list_info': {
+            'total': 88,
+            'has_more': true,
+            'cursor': 'opaque-cursor/next+page',
+          },
+          'data_list': [
+            {
+              'comment': {
+                'comment_id': 'new-review-1',
+                'score': 8,
+                'common': {
+                  'content': {
+                    'text': '新版接口返回的书评',
+                    'image_data_list': null,
+                  },
+                  'create_timestamp': 1786646180,
+                  'user_info': {
+                    'base_info': {
+                      'user_name': '新接口读者',
+                      'user_avatar': 'https://example.test/avatar.jpg',
+                    },
+                    'user_tag': {'is_author': true},
+                  },
+                  'score': 8,
+                },
+                'stat': {
+                  'digg_count': 12,
+                  'reply_count': 3,
+                  'read_duration': 7200,
+                },
+              },
+            },
+          ],
+        },
+      };
+      final page = BookCommentPage.fromPayload(payload);
+      expect(page.totalCount, 88);
+      expect(page.hasMore, isTrue);
+      expect(page.nextCursor, 'opaque-cursor/next+page');
+      expect(page.comments, hasLength(1));
+      expect(page.comments.single.id, 'new-review-1');
+      expect(page.comments.single.text, '新版接口返回的书评');
+      expect(page.comments.single.score, 8);
+      expect(page.comments.single.userName, '新接口读者');
+      expect(page.comments.single.diggCount, 12);
+      expect(page.comments.single.replyCount, 3);
+      expect(page.comments.single.readSeconds, 7200);
+      expect(page.comments.single.isAuthor, isTrue);
     });
 
     test('a business error yields an empty page', () {
