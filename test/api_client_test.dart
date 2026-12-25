@@ -76,6 +76,64 @@ void main() {
     },
   );
 
+  test(
+    'book reviews use the device-signed reviews route and forward cursor',
+    () async {
+      final requests = <http.Request>[];
+      final transport = MockClient((request) async {
+        requests.add(request);
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'code': 0,
+              'data': {
+                'common_list_info': {
+                  'total': 2,
+                  'has_more': false,
+                  'cursor': 'opaque-next',
+                },
+                'data_list': [
+                  {
+                    'comment': {
+                      'comment_id': 'review-1',
+                      'common': {
+                        'content': {'text': '新版书评'},
+                        'user_info': {
+                          'base_info': {'user_name': '测试读者'},
+                        },
+                      },
+                      'stat': {'digg_count': 1},
+                    },
+                  },
+                ],
+              },
+            }),
+          ),
+          200,
+        );
+      });
+      addTearDown(transport.close);
+      final api = ApiClient(
+        client: transport,
+        baseUrl: 'http://localhost:9000',
+      );
+
+      final first = await api.bookComments('book-1');
+      expect(requests.single.url.path, '/api/v1/books/book-1/reviews');
+      expect(requests.single.url.queryParameters, {'count': '20'});
+      expect(first.comments.single.text, '新版书评');
+      expect(first.nextCursor, 'opaque-next');
+
+      requests.clear();
+      await api.bookComments('book-1', cursor: 'opaque/next+page');
+      expect(requests.single.url.path, '/api/v1/books/book-1/reviews');
+      expect(requests.single.url.queryParameters, {
+        'count': '20',
+        'cursor': 'opaque/next+page',
+      });
+    },
+  );
+
   const special = 'id &mode=changed#+/中文%';
 
   group('paragraph comments from saved catalogues', () {

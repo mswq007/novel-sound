@@ -120,6 +120,7 @@ class BookCommentPage {
     this.scoreContext = '',
     this.hasMore = false,
     this.nextOffset = 0,
+    this.nextCursor = '',
   });
 
   final List<BookComment> comments;
@@ -134,6 +135,9 @@ class BookCommentPage {
   final String scoreContext;
   final bool hasMore;
   final int nextOffset;
+
+  /// Opaque upstream cursor used by `/novel/commentapi/comment/list/`.
+  final String nextCursor;
 
   bool get isEmpty => comments.isEmpty;
 
@@ -150,6 +154,12 @@ class BookCommentPage {
   static BookCommentPage fromPayload(Map<String, dynamic> payload) {
     final data = resolveCommentData(payload);
     if (data == null) return const BookCommentPage();
+    if (data['data_list'] is List) {
+      return parseParagraphComments({
+        'code': payload['code'] ?? data['code'] ?? 0,
+        'data': data,
+      });
+    }
     final raw = data['comment'];
     final comments = <BookComment>[];
     if (raw is List) {
@@ -165,6 +175,7 @@ class BookCommentPage {
       scoreContext: _string(data['context']),
       hasMore: data['has_more'] == true,
       nextOffset: _int(data['next_offset']),
+      nextCursor: _string(data['next_cursor']),
     );
   }
 }
@@ -177,12 +188,9 @@ Map<String, dynamic>? resolveCommentData(Map<String, dynamic> payload) {
   return Map<String, dynamic>.from(data);
 }
 
-/// Parses the `/novel/commentapi/comment/list/` response used by paragraph
-/// comments (段评).
-///
-/// That service nests each entry as `data_list[i].comment` and reports page
-/// counters under `common_list_info`, unlike the book-review endpoint's flat
-/// `comment[]` plus `comment_cnt`. Both are normalized to [BookCommentPage].
+/// Parses the device-signed `/novel/commentapi/comment/list/` response used
+/// by book reviews and paragraph comments. Both nest entries as
+/// `data_list[i].comment` and report page counters under `common_list_info`.
 BookCommentPage parseParagraphComments(Map<String, dynamic> payload) {
   // Any non-success business code means there is no usable page (103001
   // "invalid param", 1301008 "no available speech text", ...). Returning an
@@ -212,6 +220,7 @@ BookCommentPage parseParagraphComments(Map<String, dynamic> payload) {
     totalCount: _int(infoMap['total']),
     hasMore: infoMap['has_more'] == true,
     nextOffset: _cursorOffset(_string(infoMap['cursor'])),
+    nextCursor: _string(infoMap['cursor']),
   );
 }
 
@@ -255,6 +264,7 @@ BookComment? _paragraphComment(dynamic comment, dynamic stat) {
     userName: _string(baseMap['user_name']),
     userAvatar: _string(baseMap['user_avatar']),
     isAuthor: tagMap['is_author'] == true,
+    score: _int(comment['score'] ?? commonMap['score']),
   );
 }
 

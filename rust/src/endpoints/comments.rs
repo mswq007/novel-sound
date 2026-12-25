@@ -265,7 +265,7 @@ fn handle_book_reviews<'a>(ctx: &'a Ctx, params: &'a Params) -> BoxFuture<'a, Ap
                 mode: UpstreamMode::DeviceSigned,
                 method: Some("POST".to_string()),
                 host: HOST_FQNOVEL.to_string(),
-                path: format!("{BOOK_REVIEWS_PATH}{}/v1", go_path_escape(&group_id)),
+                path: format!("{BOOK_REVIEWS_PATH}{}/v1/", go_path_escape(&group_id)),
                 params: reading724_params(),
                 body: Some(body),
                 headers: dragon_read_json_headers(),
