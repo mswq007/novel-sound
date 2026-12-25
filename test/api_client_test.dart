@@ -171,8 +171,7 @@ void main() {
               'code': 200,
               'data': {
                 'comment_cnt': 2,
-                'has_more': firstPage,
-                'next_offset': 0, // Exercise the client-side offset fallback.
+                // The old endpoint may omit has_more and next_offset.
                 'comment': [
                   {
                     'comment_id': firstPage ? 'legacy-1' : 'legacy-2',
