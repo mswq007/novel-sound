@@ -611,7 +611,7 @@ class _DetailPageState extends State<DetailPage> {
         ApiClient.instance.commentReplies(bookId, commentId, groupId: bookId);
   }
 
-  /// Offset-based review paging, under the same offline rule as
+  /// Cursor-based review paging, under the same offline rule as
   /// [_replyLoader]: injected-loader callers drive their own data, and the
   /// 「全部书评」 affordance stays hidden for them.
   Future<BookCommentPage> Function(String cursor)? _commentsLoader() {
