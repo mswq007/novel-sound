@@ -33,14 +33,16 @@ MANIFEST="$APP_DIR/rust/Cargo.toml"
 PINNED_NDK_VERSION="28.2.13676358"
 
 SKIP_CODEGEN=0
+ARM64_ONLY=0
 HOST_LIB=0
 PROFILE=release
 usage() {
-  echo "Usage: $0 [--skip-codegen] [--host-lib] [--profile <release|debug>|--profile=<release|debug>]" >&2
+  echo "Usage: $0 [--skip-codegen] [--arm64-only] [--host-lib] [--profile <release|debug>|--profile=<release|debug>]" >&2
 }
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --skip-codegen) SKIP_CODEGEN=1 ;;
+    --arm64-only) ARM64_ONLY=1 ;;
     --host-lib)     HOST_LIB=1 ;;
     --profile)
       if [ "$#" -lt 2 ]; then
@@ -170,7 +172,9 @@ build_android_target() {
 }
 
 build_android_target aarch64-linux-android aarch64-linux-android arm64-v8a
-build_android_target armv7-linux-androideabi armv7a-linux-androideabi armeabi-v7a
+if [ "$ARM64_ONLY" -eq 0 ]; then
+  build_android_target armv7-linux-androideabi armv7a-linux-androideabi armeabi-v7a
+fi
 
 if [ "$HOST_LIB" -eq 1 ]; then
   echo "==> 编译宿主 cdylib..."
