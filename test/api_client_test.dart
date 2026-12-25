@@ -134,6 +134,65 @@ void main() {
     },
   );
 
+  test(
+    'book reviews fall back to legacy endpoint on HTTP errors and keep paging',
+    () async {
+      final requests = <http.Request>[];
+      final transport = MockClient((request) async {
+        requests.add(request);
+        if (request.url.path.endsWith('/reviews')) {
+          return http.Response('upstream unavailable', 503);
+        }
+        final offset = request.url.queryParameters['offset'];
+        final firstPage = offset == '0';
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'code': 200,
+              'data': {
+                'comment_cnt': 2,
+                'has_more': firstPage,
+                'next_offset': firstPage ? 1 : 0,
+                'comment': [
+                  {
+                    'comment_id': firstPage ? 'legacy-1' : 'legacy-2',
+                    'text': firstPage ? '旧接口第一页' : '旧接口第二页',
+                    'user_info': {'user_name': '读者'},
+                  },
+                ],
+              },
+            }),
+          ),
+          200,
+        );
+      });
+      addTearDown(transport.close);
+      final api = ApiClient(
+        client: transport,
+        baseUrl: 'http://localhost:9000',
+      );
+
+      final first = await api.bookComments('book-1', count: 1);
+      expect(first.comments.single.text, '旧接口第一页');
+      expect(first.hasMore, isTrue);
+      expect(first.nextOffset, 1);
+      expect(requests.map((r) => r.url.path), [
+        '/api/v1/books/book-1/reviews',
+        '/api/v1/books/book-1/comments',
+      ]);
+
+      requests.clear();
+      final second = await api.bookComments('book-1', count: 1, cursor: '1');
+      expect(second.comments.single.text, '旧接口第二页');
+      expect(second.hasMore, isFalse);
+      expect(requests.map((r) => r.url.path), [
+        '/api/v1/books/book-1/reviews',
+        '/api/v1/books/book-1/comments',
+      ]);
+      expect(requests.last.url.queryParameters['offset'], '1');
+    },
+  );
+
   const special = 'id &mode=changed#+/中文%';
 
   group('paragraph comments from saved catalogues', () {
